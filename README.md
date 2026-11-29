@@ -1,6 +1,6 @@
 # Agent skills
 
-[![skills.sh](https://img.shields.io/badge/skills.sh-npx_skills_add-000000?style=flat-square&logo=vercel&logoColor=white)](https://skills.sh/atybdot/skills)
+[![skills.sh](https://skills.sh/b/atybdot/skills)](https://skills.sh/atybdot/skills)
 [![validate](https://github.com/atybdot/skills/actions/workflows/validate.yml/badge.svg)](https://github.com/atybdot/skills/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square)](LICENSE)
 
