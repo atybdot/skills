@@ -257,3 +257,7 @@ Done when the report compares against the baseline on identical prompts and cond
 - New competitors are marked new, with the date discovered.
 - Failed runs and missing data are reported.
 - Every recommendation points to a finding and its prompt ids.
+
+## Credit
+
+The checklist this skill runs comes from jam (@spreadjam): https://x.com/spreadjam/status/2126441489412808894, posted 28 November 2026. This is an independent implementation, not affiliated with spreadjam. Keep this credit in place if you adapt the skill for someone else.

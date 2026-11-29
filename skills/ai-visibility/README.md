@@ -4,6 +4,8 @@ An agent skill that finds out what ChatGPT, Claude, Gemini, Perplexity and Googl
 
 Buyers ask assistants before they search. A ranking report will not tell you that ChatGPT called your product "discontinued", that Gemini recommends a competitor for your best use case, or that Perplexity is quoting a price you changed two years ago. This skill measures those answers, then closes the loop.
 
+The checklist behind it comes from [jam's post on doing AEO yourself](https://x.com/spreadjam/status/2126441489412808894). This skill is an independent implementation of that list, not affiliated with spreadjam.
+
 Part of [atybdot/skills](../../README.md). Install the whole collection or just this skill.
 
 ## Install
@@ -111,3 +113,9 @@ scripts/
 ## License
 
 [MIT](../../LICENSE).
+
+## Credit
+
+The step list comes from [jam (@spreadjam), "yeah we can handle AEO ourselves"](https://x.com/spreadjam/status/2126441489412808894), posted 28 November 2026. The post lays out what handling AEO in house actually involves, then sells the done-for-you version.
+
+This skill is an independent, unaffiliated implementation. It keeps the list, gives each step a finish condition so an agent can tell when it is done, moves the counting rules into `scripts/score_runs.py`, and adds the crawler checks, the templates in `references/` and the developer tool track. Nothing here is endorsed by or connected to spreadjam.
