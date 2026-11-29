@@ -23,6 +23,17 @@ npx skills add atybdot/skills --skill ai-visibility-loop -a claude-code
 
 The CLI handles Claude Code, Cursor, Codex, OpenCode, Gemini, Copilot and [most other agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md). Add `-g` to install for every project on the machine.
 
+### Claude Code plugin
+
+The same skill ships as a Claude Code plugin. The marketplace name is `atybdot-skills` and the plugin name is `visibility`, so the skill runs as `/visibility:ai-visibility-loop`.
+
+```bash
+/plugin marketplace add atybdot/skills
+/plugin install visibility@atybdot-skills
+```
+
+Plugin users update with `/plugin` after a version bump in `.claude-plugin/plugin.json`. If you only use the skills CLI, updates come from `npx skills update`.
+
 Then ask your agent something like "why does ChatGPT recommend a competitor when someone asks for the best tool in my category?" The skill triggers on AEO, GEO, LLM SEO, AI share of voice, AI citations, wrong AI answers and AI referral traffic, even when you do not use those words.
 
 ## What it does
@@ -116,12 +127,15 @@ skills/ai-visibility-loop/
 └── scripts/
     ├── score_runs.py         # share of voice, gaps, baseline comparison
     └── check_access.sh       # AI crawler access, raw HTML facts, log analysis
-skills.sh.json                # ordering for the skills.sh repo page
+.claude-plugin/               # Claude Code plugin and marketplace manifests
+skills.sh.json                # grouping for the skills.sh repo page
+opencode.json                 # loads skills/ while this repo is open in opencode
+scripts/validate.sh           # the check CI runs
 ```
 
 ## Contributing
 
-Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and run `./scripts/validate.sh` before you push. The checker verifies frontmatter, JSON, Python and shell syntax, so a broken script fails before it reaches an agent.
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and run `./scripts/validate.sh` before you push. The checker verifies frontmatter, that each skill name matches its directory, that every file a `SKILL.md` points at exists, and that JSON, Python and shell files parse. CI runs the same script, confirms `npx skills add . --list` still finds the skill, and fails a pull request that changes a skill without bumping the plugin version.
 
 ## License
 

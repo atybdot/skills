@@ -1,0 +1,17 @@
+{
+  "name": "atybdot-skills",
+  "owner": {
+    "name": "ateeb a.",
+    "url": "https://github.com/atybdot"
+  },
+  "metadata": {
+    "description": "Skills for measuring and fixing what AI assistants say about a product."
+  },
+  "plugins": [
+    {
+      "name": "visibility",
+      "source": "./",
+      "description": "Measures what ChatGPT, Claude, Gemini, Perplexity and Google AI say about a product, traces each answer to the page behind it, and reruns the same prompts after the fix."
+    }
+  ]
+}

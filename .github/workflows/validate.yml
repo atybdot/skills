@@ -14,10 +14,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Validate skills
+      - name: Validate skill files and manifests
         run: ./scripts/validate.sh
+
+      - name: Confirm the skills CLI discovers the skill
+        run: |
+          out="$(npx --yes skills add . --list)"
+          printf '%s\n' "$out"
+          printf '%s' "$out" | grep -q 'ai-visibility-loop' \
+            || { echo "::error::the skills CLI did not find ai-visibility-loop"; exit 1; }
+
+      - name: Require a plugin version bump when a skill changes
+        if: github.event_name == 'pull_request'
+        run: |
+          base="origin/${{ github.base_ref }}"
+          if [ -z "$(git diff --name-only "$base...HEAD" -- skills)" ]; then
+            echo "No changes under skills/, version check skipped."
+            exit 0
+          fi
+
+          old="$(git show "$base:.claude-plugin/plugin.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')"
+          new="$(python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')"
+
+          if [ "$old" = "$new" ]; then
+            echo "::error::skills/ changed but .claude-plugin/plugin.json is still $new"
+            echo "Bump version in .claude-plugin/plugin.json, or Claude plugin users will not receive the update."
+            exit 1
+          fi
+          echo "Plugin version $old -> $new"

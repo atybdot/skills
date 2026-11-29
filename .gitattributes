@@ -1,0 +1,4 @@
+skills/**/*.md linguist-detectable
+README.md linguist-documentation
+CONTRIBUTING.md linguist-documentation
+AGENTS.md linguist-documentation

@@ -74,6 +74,11 @@ while IFS= read -r json; do
   fi
 done < <(find . -name '*.json' -not -path './.git/*' -not -path '*/node_modules/*' | sort)
 
+# The Claude plugin manifest and the marketplace entry must agree.
+if [ -f .claude-plugin/plugin.json ]; then
+  python3 scripts/check-plugin.py || fail=1
+fi
+
 # Python and shell scripts must be syntactically valid.
 while IFS= read -r py; do
   python3 -c 'import sys; compile(open(sys.argv[1]).read(), sys.argv[1], "exec")' "$py" 2>/dev/null \

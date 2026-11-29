@@ -6,9 +6,14 @@ This repo holds agent skills. Each skill is a directory under `skills/` with a `
 
 ```bash
 ./scripts/validate.sh
+claude plugin validate .
 ```
 
-It checks that every `SKILL.md` opens with frontmatter, that the `name` matches its directory and follows the slug rules, that the description is long enough to be useful, that referenced files exist, and that JSON, Python and shell files parse. CI runs the same script on every push and pull request.
+`validate.sh` checks that every `SKILL.md` opens with frontmatter, that the `name` matches its directory and follows the slug rules, that the description is long enough to be useful, that every file a skill points at exists, that the Claude plugin and marketplace manifests agree, and that JSON, Python and shell files parse.
+
+If you changed anything under `skills/`, bump `version` in `.claude-plugin/plugin.json` in the same commit. Claude plugin users only receive an update when that number changes; without a bump the plugin reports "already at the latest version" and ships nothing. CI fails a pull request that skips it.
+
+CI runs the same checks on every push and pull request, then confirms `npx skills add . --list` still discovers the skill.
 
 ## Writing a skill
 

@@ -1,0 +1,19 @@
+{
+  "name": "visibility",
+  "description": "Agent skills for measuring and fixing what AI assistants say about a product.",
+  "version": "1.0.0",
+  "author": {
+    "name": "ateeb a."
+  },
+  "homepage": "https://github.com/atybdot/skills",
+  "repository": "https://github.com/atybdot/skills",
+  "license": "MIT",
+  "keywords": [
+    "aeo",
+    "geo",
+    "llm-seo",
+    "ai-search",
+    "share-of-voice",
+    "seo"
+  ]
+}
