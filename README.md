@@ -1,6 +1,7 @@
 # AI visibility loop
 
-[![skills.sh](https://skills.sh/b/atybdot/skills)](https://skills.sh/atybdot/skills)
+[![skills.sh](https://img.shields.io/badge/skills.sh-npx_skills_add-000000?style=flat-square&logo=vercel&logoColor=white)](https://skills.sh/atybdot/skills)
+[![Release](https://img.shields.io/github/v/release/atybdot/skills?style=flat-square)](https://github.com/atybdot/skills/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/atybdot/skills?style=flat-square)](https://github.com/atybdot/skills/commits/main)
 
