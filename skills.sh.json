@@ -5,7 +5,7 @@
     {
       "title": "AI search visibility",
       "description": "Measure what AI assistants say about a product, trace the answers to their sources, and fix them.",
-      "skills": ["ai-visibility-loop"]
+      "skills": ["ai-visibility"]
     }
   ]
 }

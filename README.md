@@ -17,7 +17,7 @@ npx skills add atybdot/skills
 Choose a skill when the CLI asks, or name one directly:
 
 ```bash
-npx skills add atybdot/skills --skill ai-visibility-loop -a claude-code
+npx skills add atybdot/skills --skill ai-visibility -a claude-code
 ```
 
 The CLI handles Claude Code, Cursor, Codex, OpenCode, Gemini, Copilot and [most other agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md). Add `-g` to install for every project on the machine.
@@ -31,13 +31,13 @@ Claude Code plugin users can add the marketplace instead:
 
 ## Skills
 
-- [**ai-visibility-loop**](skills/ai-visibility-loop/README.md): Measures what ChatGPT, Claude, Gemini, Perplexity and Google AI say about a product, traces each wrong or missing answer to the page behind it, fixes that page, and reruns the same questions to check what moved.
+- [**ai-visibility**](skills/ai-visibility/README.md): Measures what ChatGPT, Claude, Gemini, Perplexity and Google AI say about a product, traces each wrong or missing answer to the page behind it, fixes that page, and reruns the same questions to check what moved.
 
 ## Structure
 
 ```
 skills/
-└── ai-visibility-loop/
+└── ai-visibility/
     ├── SKILL.md            entry point, loaded by the agent
     ├── README.md           the same skill, written for people
     ├── references/         detail the agent reads on demand

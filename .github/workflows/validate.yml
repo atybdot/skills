@@ -28,8 +28,8 @@ jobs:
         run: |
           out="$(npx --yes skills add . --list)"
           printf '%s\n' "$out"
-          printf '%s' "$out" | grep -q 'ai-visibility-loop' \
-            || { echo "::error::the skills CLI did not find ai-visibility-loop"; exit 1; }
+          printf '%s' "$out" | grep -q 'ai-visibility' \
+            || { echo "::error::the skills CLI did not find ai-visibility"; exit 1; }
 
       - name: Require a plugin version bump when a skill changes
         if: github.event_name == 'pull_request'

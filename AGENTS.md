@@ -4,11 +4,11 @@ Guidance for coding agents working in this repository. `CLAUDE.md` imports this 
 
 ## What this repository is
 
-Agent skills for finding out what AI assistants say about a product and fixing the answer. The repository ships one skill, `ai-visibility-loop`, three ways:
+Agent skills for finding out what AI assistants say about a product and fixing the answer. The repository ships one skill, `ai-visibility`, three ways:
 
 - `npx skills add atybdot/skills`, the open [skills CLI](https://github.com/vercel-labs/skills), which copies the skill folder into an agent's skills directory.
-- The Claude Code plugin `visibility`, served by the marketplace in `.claude-plugin/marketplace.json`. Users add it with `/plugin marketplace add atybdot/skills` and invoke the skill as `/visibility:ai-visibility-loop`.
-- Direct use, by copying `skills/ai-visibility-loop/` into a project.
+- The Claude Code plugin `visibility`, served by the marketplace in `.claude-plugin/marketplace.json`. Users add it with `/plugin marketplace add atybdot/skills` and invoke the skill as `/visibility:ai-visibility`.
+- Direct use, by copying `skills/ai-visibility/` into a project.
 
 There is no build step. Skills are Markdown. The two scripts in the skill are Python standard library and bash, and neither needs a package install.
 

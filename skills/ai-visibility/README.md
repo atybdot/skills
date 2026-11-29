@@ -1,4 +1,4 @@
-# AI visibility loop
+# AI visibility
 
 An agent skill that finds out what ChatGPT, Claude, Gemini, Perplexity and Google AI tell buyers about a product, traces every wrong or missing answer to the page behind it, fixes that page, and reruns the same questions to see what moved.
 
@@ -9,7 +9,7 @@ Part of [atybdot/skills](../../README.md). Install the whole collection or just 
 ## Install
 
 ```bash
-npx skills add atybdot/skills --skill ai-visibility-loop
+npx skills add atybdot/skills --skill ai-visibility
 ```
 
 That works with Claude Code, Cursor, Codex, OpenCode, Gemini, Copilot and [most other agents](https://github.com/vercel-labs/skills/blob/main/docs/agents.md). Add `-g` to install for every project on the machine.

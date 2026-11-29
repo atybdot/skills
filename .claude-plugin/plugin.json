@@ -1,7 +1,7 @@
 {
   "name": "visibility",
   "description": "Agent skills for measuring and fixing what AI assistants say about a product.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "ateeb a."
   },

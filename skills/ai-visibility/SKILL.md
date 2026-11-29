@@ -1,9 +1,9 @@
 ---
-name: ai-visibility-loop
+name: ai-visibility
 description: Measure what ChatGPT, Claude, Gemini, Perplexity and Google AI say about a product, trace each wrong or missing answer to the page behind it, fix those pages, and rerun the same questions. Use whenever the user mentions AEO, GEO, LLM SEO, AI search visibility, AI share of voice, getting recommended by AI, AI citations, AI referral traffic, AI quoting a wrong price or feature, or asks why AI does not mention their brand, even if they use none of those terms. Also use when a developer tool owner wants coding agents such as Claude Code or Cursor to recommend their tool and install it correctly.
 ---
 
-# AI visibility loop
+# AI visibility
 
 Buyers now ask AI assistants before they search Google. A wrong or missing answer costs customers, and no ranking report shows it. This skill finds out what the assistants say, traces each answer to the pages behind it, fixes those pages, and reruns the same questions to see what moved.
 
