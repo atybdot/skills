@@ -16,11 +16,14 @@ There is no build step. Skills are Markdown. The two scripts in the skill are Py
 
 ```
 skills/<skill-name>/SKILL.md      entry point, YAML frontmatter plus the instructions
+skills/<skill-name>/README.md     the same skill written for people
 skills/<skill-name>/references/   detail the agent reads on demand
 skills/<skill-name>/scripts/      tools the agent runs
 skills.sh.json                    grouping for the repo page on skills.sh
 opencode.json                     loads skills/ while this repo is open in opencode
 ```
+
+The root `README.md` describes the collection and lists each skill in one line. It never explains a single skill in depth; that belongs in the skill's own `README.md`.
 
 Each skill folder ships on its own. A file the skill needs must live inside that folder, because the installer copies nothing else.
 

@@ -23,6 +23,10 @@ for dir in skills/*/; do
   fi
   found=$((found + 1))
 
+  if [ ! -f "${dir}README.md" ]; then
+    bad "$name: missing README.md for people, and the root README is a list, not a description"
+  fi
+
   # Frontmatter must open on line one and close on its own ---.
   first="$(head -n 1 "$file")"
   if [ "$first" != "---" ]; then
