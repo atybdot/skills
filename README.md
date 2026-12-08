@@ -31,7 +31,7 @@ Claude Code plugin users can add the marketplace instead:
 
 ## Skills
 
-- [**ai-visibility**](skills/ai-visibility/README.md): Measures what ChatGPT, Claude, Gemini, Perplexity and Google AI say about a product, traces each wrong or missing answer to the page behind it, fixes that page, and reruns the same questions to check what moved.
+- [**ai-visibility**](skills/ai-visibility/README.md): Measures what ChatGPT, Claude, Gemini, Perplexity, Copilot and Google AI say about a product, traces each wrong or missing answer to the page behind it, explains why competitors get picked, fixes that page, and reruns the same questions to check what moved.
 
 ## Structure
 

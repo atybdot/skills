@@ -6,13 +6,16 @@ Input is a JSON Lines file with one record per run. Required fields:
   mentioned_brands (list, in order of appearance), recommended_brands (list),
   cited_urls (list)
 Optional fields:
-  position (int, rank of the tracked brand in the answer's list, null if absent),
-  list_size (int), claims (list of {"field","text","correct"}), run_date, run_index
+  position (int, the tracked brand's place in recommended_brands, null if absent),
+  list_size (int), claims (list of {"field","text","correct"}), run_date,
+  run_index, cohort (category|buyer), searched (bool),
+  collection_error (bool, keeps the record but excludes it from every rate)
 
 Usage:
   python score_runs.py runs.jsonl --brand "Ledgerly=ledgerly.example" \
       --competitor "FreeAgent=freeagent.com" --competitor "Xero=xero.com"
-  python score_runs.py new.jsonl --baseline old.jsonl --brand ... --competitor ...
+  python score_runs.py runs.jsonl --prompts prompts.csv --brand ... --by cohort
+  python score_runs.py new.jsonl --baseline old.jsonl --prompts prompts.csv --brand ...
   python score_runs.py runs.jsonl --brand ... --by country
 
 Counting rules, printed in the report so readers can check them:
@@ -23,8 +26,11 @@ Counting rules, printed in the report so readers can check them:
     domain. Its denominator covers tracked brands only, because untracked brands
     have no known domain.
   - An answer that recommends nobody adds nothing to the recommendation denominator.
+  - Cohort and type come from --prompts, matched on prompt_id. Without the file,
+    runs keep their own cohort field or fall back to "untagged".
 """
 import argparse
+import csv
 import json
 import sys
 from collections import Counter, defaultdict
@@ -58,7 +64,7 @@ def parse_brand(text):
 
 
 def load(path):
-    runs, problems = [], []
+    runs, problems, failures = [], [], []
     with open(path, encoding="utf-8") as f:
         for i, line in enumerate(f, 1):
             line = line.strip()
@@ -77,8 +83,36 @@ def load(path):
             if bad:
                 problems.append(f"{path} line {i}: {', '.join(bad)} must be a list")
                 continue
+            if rec.get("collection_error"):
+                failures.append(f"{rec.get('engine', '?')}/{rec['prompt_id']}: "
+                                f"{rec.get('error') or rec.get('collection_error')}")
+                continue
             runs.append(rec)
-    return runs, problems
+    return runs, problems, failures
+
+
+def load_prompts(path):
+    """prompt_id -> {cohort, type} from prompts.csv. Missing columns stay empty."""
+    tags = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            row = { (k or "").strip().lower(): (v or "").strip() for k, v in row.items() }
+            pid = row.get("id") or row.get("prompt_id")
+            if not pid:
+                continue
+            cohort = row.get("cohort") or row.get("words")
+            if not cohort:
+                branded = row.get("branded", "").lower()
+                cohort = "branded" if branded in ("yes", "true", "1") else "category"
+            tags[str(pid)] = {"cohort": cohort.lower(), "type": row.get("type", "").lower()}
+    return tags
+
+
+def apply_tags(runs, tags):
+    for r in runs:
+        tag = tags.get(str(r["prompt_id"]), {})
+        r["_cohort"] = tag.get("cohort") or r.get("cohort") or "untagged"
+        r["_type"] = tag.get("type") or r.get("type") or "untagged"
 
 
 def cited_brands(urls, tracked):
@@ -106,6 +140,7 @@ def metrics(runs, tracked, me):
     empty_answers = 0
     prompt_has_rec = defaultdict(bool)
     positions = []
+    searched = defaultdict(lambda: [0, 0])
     for r in disc:
         recs = {norm(b) for b in r["recommended_brands"]}
         ments = {norm(b) for b in r["mentioned_brands"]} | recs
@@ -119,6 +154,9 @@ def metrics(runs, tracked, me):
         prompt_has_rec[r["prompt_id"]] |= bool(recs)
         if me in ments and isinstance(r.get("position"), int):
             positions.append(r["position"])
+        if isinstance(r.get("searched"), bool):
+            searched[r["searched"]][1] += 1
+            searched[r["searched"]][0] += me in recs
 
     cells = defaultdict(list)
     for r in disc:
@@ -132,6 +170,7 @@ def metrics(runs, tracked, me):
     return {
         "n_answers": n,
         "n_prompts": len({r["prompt_id"] for r in disc}),
+        "n_engines": len({r["engine"] for r in disc}),
         "mention": (mention[me], totals[0]),
         "cite": (cite[me], totals[1]),
         "rec": (rec[me], totals[2]),
@@ -142,6 +181,7 @@ def metrics(runs, tracked, me):
         "unstable": (len(unstable), len(multi)),
         "mean_position": (sum(positions) / len(positions)) if positions else None,
         "n_position": len(positions),
+        "searched": dict(searched),
     }
 
 
@@ -162,8 +202,29 @@ def group_key(by):
         "engine": lambda r: r["engine"],
         "surface": lambda r: r["surface"],
         "country": lambda r: r["country"],
+        "cohort": lambda r: r["_cohort"],
+        "type": lambda r: r["_type"],
         "engine+surface": lambda r: f'{r["engine"]} / {r["surface"]}',
     }[by]
+
+
+def group_table(out, title, by, runs, tracked, me):
+    key = group_key(by)
+    groups = defaultdict(list)
+    for r in runs:
+        groups[key(r)].append(r)
+    if len(groups) < 2 and "untagged" in groups:
+        return
+    out.append(f"## {title}\n")
+    out.append("| Group | Answers | Mention SOV | Citation SOV | Recommendation SOV | Answers recommending you |")
+    out.append("|---|---|---|---|---|---|")
+    for g in sorted(groups):
+        gm = metrics(groups[g], tracked, me)
+        if not gm["n_answers"]:
+            continue
+        cells = [show(pct(*gm[k]), *gm[k]).split(" ")[0] for k in ("mention", "cite", "rec", "coverage")]
+        out.append(f"| {g} | {gm['n_answers']} | " + " | ".join(cells) + " |")
+    out.append("")
 
 
 def main():
@@ -173,9 +234,10 @@ def main():
     ap.add_argument("--brand", required=True, help='"Name=domain.example"')
     ap.add_argument("--competitor", action="append", default=[],
                     help='"Name=domain.example", repeat per competitor')
+    ap.add_argument("--prompts", help="prompts.csv, to split by cohort and type")
     ap.add_argument("--baseline", help="earlier runs.jsonl to compare against")
     ap.add_argument("--by", default="engine+surface",
-                    choices=["engine", "surface", "country", "engine+surface"])
+                    choices=["engine", "surface", "country", "cohort", "type", "engine+surface"])
     args = ap.parse_args()
 
     name, domain = parse_brand(args.brand)
@@ -185,11 +247,12 @@ def main():
         cname, cdom = parse_brand(c)
         tracked[norm(cname)] = (cname, cdom)
 
-    runs, problems = load(args.runs)
+    runs, problems, failures = load(args.runs)
     base = []
     if args.baseline:
-        base, p2 = load(args.baseline)
+        base, p2, bf = load(args.baseline)
         problems += p2
+        failures += bf
     if problems:
         print("Fix these records first. Dropping them would skew the numbers.",
               file=sys.stderr)
@@ -199,14 +262,19 @@ def main():
     if not runs:
         sys.exit("No runs found.")
 
+    tags = load_prompts(args.prompts) if args.prompts else {}
+    apply_tags(runs, tags)
+    apply_tags(base, tags)
+
     m = metrics(runs, tracked, me)
     out = []
     out.append(f"# AI visibility scores for {name}\n")
     nb, ncl, wrong = branded_report(runs)
     out.append(f"Non-branded answers: {m['n_answers']} across {m['n_prompts']} prompts. "
                f"Branded answers: {nb}.\n")
-    if m["n_answers"] < 30:
-        out.append("Sample is small. Treat every percentage as a rough signal.\n")
+    if failures:
+        out.append(f"Collection failures excluded from every rate: {len(failures)} "
+                   f"({'; '.join(failures[:10])}{', ...' if len(failures) > 10 else ''}).\n")
     if len(tracked) == 1:
         out.append("No competitors were passed with --competitor, so citation share of voice "
                    "is 100% by construction. Add competitors with their domains.\n")
@@ -220,22 +288,23 @@ def main():
         out.append(f"| {label} | {show(pct(a, b), a, b).split(' ')[0]} | {a} / {b} |")
     a, b = m["coverage"]
     out.append(f"| Answers that recommend {name} | {show(pct(a, b), a, b).split(' ')[0]} | {a} / {b} |")
+    v = m["empty_answers"]
+    out.append(f"| Vendorless answers (recommend nobody) | {show(pct(v, m['n_answers']), v, m['n_answers']).split(' ')[0]} | {v} / {m['n_answers']} |")
     out.append("")
 
-    key = group_key(args.by)
-    groups = defaultdict(list)
-    for r in runs:
-        groups[key(r)].append(r)
-    out.append(f"## By {args.by}\n")
-    out.append("| Group | Answers | Mention SOV | Citation SOV | Recommendation SOV | Answers recommending you |")
-    out.append("|---|---|---|---|---|---|")
-    for g in sorted(groups):
-        gm = metrics(groups[g], tracked, me)
-        if not gm["n_answers"]:
-            continue
-        cells = [show(pct(*gm[k]), *gm[k]).split(" ")[0] for k in ("mention", "cite", "rec", "coverage")]
-        out.append(f"| {g} | {gm['n_answers']} | " + " | ".join(cells) + " |")
+    out.append("## Can this sample carry a rank?\n")
+    cites = m["cite"][0]
+    ok = m["n_answers"] >= 30 and cites >= 3 and m["n_engines"] >= 2
+    out.append(f"Needs 30 answers, 3 citing answers and 2 engines. This run has "
+               f"{m['n_answers']} answers, {cites} citing answers and {m['n_engines']} engine(s). "
+               + ("It qualifies." if ok else "Too few to rank: show counts, not positions."))
     out.append("")
+
+    group_table(out, f"By {args.by}", args.by, runs, tracked, me)
+    if tags and args.by != "cohort":
+        group_table(out, "By cohort", "cohort", runs, tracked, me)
+    if tags and args.by != "type":
+        group_table(out, "By prompt type", "type", runs, tracked, me)
 
     out.append("## Findings to act on\n")
     out.append(f"- Answers that recommend nobody: {m['empty_answers']} of {m['n_answers']}.")
@@ -245,6 +314,13 @@ def main():
     u, mu = m["unstable"]
     out.append(f"- Unstable cells, where {name} is recommended in some runs and not others: "
                f"{u} of {mu} cells with repeat runs. Report these as unstable, not as wins or losses.")
+    if m["searched"]:
+        parts = []
+        for flag, label in ((True, "with links, likely searched"), (False, "from memory")):
+            if flag in m["searched"]:
+                sa, sb = m["searched"][flag]
+                parts.append(f"{label}: {sa}/{sb} recommend you")
+        out.append("- Searched vs from memory, recommendations: " + "; ".join(parts) + ".")
     if m["unknown"]:
         top = ", ".join(f"{n_} ({c})" for n_, c in m["unknown"][:10])
         out.append(f"- Brands not on your tracked list, add them and rerun: {top}")
@@ -286,6 +362,7 @@ def main():
     out.append("- A brand counts once per answer. A recommended brand also counts as mentioned.")
     out.append("- Citation share counts answers citing a tracked brand's own domain, over tracked brands only.")
     out.append("- An answer that recommends nobody adds nothing to the recommendation denominator.")
+    out.append("- Collection failures are excluded before scoring, not counted as zeros.")
     print("\n".join(out))
 
 

@@ -17,10 +17,13 @@ Each question below becomes at least one task in the test log.
 ## How to test
 
 1. Create a clean, disposable project for each supported stack. Start blank every time.
-2. Give the agent the task and nothing else. Leave out the link to the right docs page, because buyers never supply it.
+2. Give the agent the task and nothing else. Leave out the link to the right docs page, because buyers never supply it. Never write "this app" or "my project": agents go looking for a project on disk.
 3. Test several agents, for example Claude Code and Cursor, and record for each run the agent, model, version, tools enabled, repository state and exact prompt.
 4. Use sandbox accounts and disposable secrets. Production credentials stay out of every test.
 5. Run the code the agent wrote. Generated code that was never executed proves nothing. Check exit codes, test results, API responses and side effects.
+6. Start the agent from an empty temporary folder and give it only the prompt. An agent session inherits the user's `CLAUDE.md`, memory and project files, any of which can name or recommend the product. If a session cannot be started clean, label the column "possibly contaminated".
+
+Also run one task with web access turned off, asking the agent to write the code from memory. Compare package name, import paths, method names, API version and auth setup with the current docs. Whatever it gets wrong came from old docs, blog posts and Stack Overflow, and those are the pages to fix or mark as outdated.
 
 Example task prompts.
 
@@ -88,6 +91,8 @@ Check each item against the current release.
 - The API reference, examples and changelog match the current release.
 
 An `llms.txt` file and plain-markdown copies of key docs may help. Test it. Run the same tasks with and without them, and keep them only if the pass rate rises.
+
+Get the latest version from the registry (`curl -s https://registry.npmjs.org/<pkg>/latest` or `curl -s https://pypi.org/pypi/<pkg>/json`) and compare it with the version the examples use. Flag examples on an old major version, deprecated methods the changelog mentions, and imports the current package no longer exports.
 
 ## Rerun
 

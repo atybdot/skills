@@ -11,7 +11,7 @@
     {
       "name": "visibility",
       "source": "./",
-      "description": "Measures what ChatGPT, Claude, Gemini, Perplexity and Google AI say about a product, traces each answer to the page behind it, and reruns the same prompts after the fix."
+      "description": "Measures what ChatGPT, Claude, Gemini, Perplexity, Copilot and Google AI say about a product, traces each answer to the page behind it, explains why competitors get picked, and reruns the same prompts after the fix."
     }
   ]
 }
